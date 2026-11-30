@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Marius Storhaug | Curriculum vitae</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c2b;
+      --body: #304542;
+      --muted: #4a605d;
+      --accent: #166c61;
+      --line: #cbdad6;
+      --tint: #e8f1ee;
+      --canvas: #f7f9f5;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--body);
+      font: 1rem/1.55 "Segoe UI", Arial, sans-serif;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h3, h4, strong { color: var(--ink); }
+    p + p { margin-top: .55em; }
+    a { color: var(--accent); text-underline-offset: .17em; }
+    a:hover { text-decoration-thickness: .14em; }
+    :is(a, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    .wrap { width: min(100% - 2 * clamp(18px, 5vw, 44px), 56rem); margin-inline: auto; }
+    .masthead { padding-block: clamp(32px, 6vw, 66px) 25px; border-bottom: 1px solid var(--line); }
+    .masthead .wrap { display: flex; flex-wrap: wrap; align-items: end; gap: 20px 34px; }
+    .masthead .wrap > div { flex: 1 1 22rem; }
+    .label, h2 {
+      color: var(--accent);
+      font-size: .79em;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .label::before { content: ""; display: block; width: 42px; margin-bottom: 10px; border-top: 3px solid; }
+    h1 { margin-top: 4px; font: 400 clamp(2.35rem, 6vw, 3.6rem)/1.07 Georgia, "Times New Roman", serif; }
+    .headline { margin-top: 8px; color: var(--accent); font-size: 1.13em; font-weight: 650; }
+    .profiles, .downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .profiles { margin-top: 12px; font-size: .92em; }
+    .downloads { gap: 8px; }
+    .downloads a {
+      padding: 8px 13px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      font-size: .92em;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .downloads a:first-child { background: var(--accent); color: #fff; }
+    .downloads a:hover { text-decoration: underline; }
+
+    main { padding-block: 27px 48px; }
+    .intro { max-width: 46rem; }
+    .hint { margin-top: 12px; color: var(--muted); font-size: .9em; }
+    main > section { margin-top: 30px; }
+    h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    h2::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+    .entry { padding-block: 0 15px; }
+    .entry:last-child { padding-bottom: 0; }
+    .experience .entry { position: relative; padding-left: 17px; margin-left: 5px; border-left: 1px solid var(--line); }
+    .experience .entry::before {
+      content: "";
+      position: absolute;
+      top: .55em;
+      left: -5px;
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      background: var(--canvas);
+    }
+    .entry-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+    h3 { font-size: 1.05em; line-height: 1.35; }
+    h3 span { color: var(--body); font-weight: 600; }
+    .date { color: var(--muted); font-size: .86em; font-variant-numeric: tabular-nums; }
+    .entry-heading + p, h3 + p { margin-top: 4px; }
+    details { margin-top: 6px; }
+    summary {
+      width: fit-content;
+      padding: 4px 8px;
+      border-radius: 4px;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: .91em;
+      font-weight: 650;
+    }
+    summary:hover, details[open] > summary { background: var(--tint); }
+    .detail { margin: 6px 0 1px 5px; padding-left: 11px; border-left: 2px solid var(--line); }
+    .detail h4 { margin: .55em 0 .1em; font-size: .94em; }
+    .detail ul { margin: 0; padding-left: 1.15em; }
+    .detail li + li { margin-top: .3em; }
+    li::marker { color: var(--accent); }
+
+    @page {
+      size: A4;
+      margin: 16mm 18mm 18mm;
+      @bottom-left { content: "Marius Storhaug"; color: #4a605d; font: 9pt Arial, sans-serif; }
+      @bottom-right { content: counter(page) " / " counter(pages); color: #4a605d; font: 9pt Arial, sans-serif; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 11pt; line-height: 1.44; }
+      .wrap { width: auto; }
+      .masthead { padding-block: 0 13pt; }
+      .masthead .wrap { display: block; }
+      h1 { font-size: 32pt; }
+      main { padding-block: 13pt 0; }
+      main > section { margin-top: 16pt; }
+      .web-only, summary, details:not([open]) { display: none; }
+      .earlier-experience { break-before: page; margin-top: 0; }
+      .print-full .earlier-experience { break-before: auto; margin-top: 16pt; }
+      :is(h2, h3, h4) { break-after: avoid; }
+      .entry { break-inside: avoid; padding-bottom: 12pt; }
+      .experience .entry { position: static; margin-left: 0; padding-left: 0; border-left: 0; }
+      .experience .entry::before { display: none; }
+      .detail { margin-left: 0; padding-left: 9pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <div>
+        <p class="label">Curriculum vitae</p>
+        <h1>Marius Storhaug</h1>
+        <p class="headline">Platform engineering and delivery automation</p>
+        <nav class="profiles" aria-label="Public profiles">
+          <a href="https://github.com/MariusStorhaug">GitHub</a>
+          <a href="https://www.linkedin.com/in/mariusstorhaug/">LinkedIn</a>
+        </nav>
+      </div>
+      <nav class="downloads web-only" aria-label="CV downloads">
+        <a href="marius-storhaug-cv-short.pdf" download>Short CV (PDF)</a>
+        <a href="marius-storhaug-cv-full.pdf" download>Full CV (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p>I build developer platforms and delivery automation. I help product teams get started with access, working environments, and tools they can reuse.</p>
+      <p>I started in school and municipal IT, then moved into infrastructure and cloud consulting. I bring the same approach to platform development: try ideas on a small scale, test what works, and automate routine delivery steps.</p>
+      <p class="hint web-only">Expand a role or project to read what I worked on.</p>
+    </div>
+
+    <section class="experience">
+      <h2>Recent experience</h2>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>DNB <span>&middot; Senior Platform Engineer, AI Platform</span></h3>
+          <p class="date">Mar 2026 &ndash; ongoing as of Oct 2026</p>
+        </div>
+        <p>Build and maintain infrastructure and delivery workflows for a shared service that gives applications access to large language models.</p>
+        <details>
+          <summary>AI platform work</summary>
+          <div class="detail">
+            <ul>
+              <li>Created reusable workflows to build, test, and publish container images.</li>
+              <li>Automated documentation publishing from repositories. Wrote team guidance for the use of AI in development and review.</li>
+              <li>Worked on a release workflow that brings deployment, communication, and change management together. The work was in progress in October 2026.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>Microsoft <span>&middot; Solution Engineer</span></h3>
+          <p class="date">Nov 2025 &ndash; Mar 2026</p>
+        </div>
+        <p>Helped enterprise customers evaluate Azure infrastructure and platform services.</p>
+        <details>
+          <summary>Azure solution engineering work</summary>
+          <div class="detail">
+            <p>Worked with engineering and capacity planning to match Azure options to customer requirements. Evaluated the options with customers, sales, and customer success teams.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>DNB <span>&middot; Senior DevOps Engineer</span></h3>
+          <p class="date">Jul 2023 &ndash; Oct 2025</p>
+        </div>
+        <p>Helped operate a shared Azure platform and built services to prepare developers for GitHub Enterprise Cloud.</p>
+        <details>
+          <summary>Azure and developer platform work</summary>
+          <div class="detail">
+            <h4>Azure platform &middot; Jul 2023 &ndash; May 2024</h4>
+            <p>Helped launch Azure landing-zone provisioning. Designed a transition to Terraform and contributed to module tests and reusable delivery workflows.</p>
+            <h4>Developer platform exploration &middot; Jun 2024 &ndash; Aug 2024</h4>
+            <p>Explored how a developer platform could support product teams. Contributed to team workshops and proofs of concept.</p>
+            <h4>GitHub platform &middot; Aug 2024 &ndash; Oct 2025</h4>
+            <p>Built identity synchronization, provisioning automation, and repository backups. Designed a concept for teams to request services and track progress in their repositories. This was design work, not a production rollout.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>Microsoft <span>&middot; Senior Consultant, Azure Cloud &amp; AI</span></h3>
+          <p class="date">Apr 2020 &ndash; Jun 2023</p>
+        </div>
+        <p>Helped enterprise platform teams adopt Azure and deliver infrastructure as code.</p>
+        <details>
+          <summary>Azure consulting work</summary>
+          <div class="detail">
+            <ul>
+              <li>Designed Azure landing zones and reusable infrastructure modules. Built cross-tenant delivery workflows with Azure Lighthouse and automated subscription provisioning.</li>
+              <li>Added Bicep module tests and Pester checks. Mentored engineers and helped set up platform teams.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section class="experience earlier-experience">
+      <h2>Earlier experience</h2>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>Telenor Norge <span>&middot; Domain Architect, End-User Computing</span></h3>
+          <p class="date">2019 &ndash; 2020</p>
+        </div>
+        <p>Managed the service provider relationship for the end-user computing platform, with a focus on quality and stability.</p>
+        <details>
+          <summary>End-user computing work</summary>
+          <div class="detail">
+            <p>Contributed to work to modernize the platform and strengthen security.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>Sopra Steria <span>&middot; Infrastructure and cloud consulting</span></h3>
+          <p class="date">2014 &ndash; 2019</p>
+        </div>
+        <p>Designed and delivered Microsoft infrastructure, from planning through handover.</p>
+        <details>
+          <summary>Infrastructure and cloud work</summary>
+          <div class="detail">
+            <p>Worked as an Infrastructure Engineer (2014&ndash;2016) and Senior Infrastructure Engineer (2016&ndash;2019), followed by cloud architecture work in 2019.</p>
+            <p>Designed hybrid identity, endpoint management, and managed cloud deployments. Used Active Directory, PowerShell, and Terraform.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <div class="entry-heading">
+          <h3>Ski kommune <span>&middot; IT Consultant</span></h3>
+          <p class="date">Nov 2011 &ndash; Jul 2014</p>
+        </div>
+        <p>Ran IT systems for municipal offices and schools. Earlier school IT support roles spanned 2006&ndash;2011.</p>
+        <details>
+          <summary>School and municipal IT work</summary>
+          <div class="detail">
+            <p>Maintained Windows systems with Hyper-V and System Center. Took technical responsibility for Windows 7 deployment and endpoint refresh.</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section>
+      <h2>Open source and writing</h2>
+      <article class="entry">
+        <h3><a href="https://github.com/PSModule">PSModule</a></h3>
+        <p>Maintain a personal project that helps developers build, test, and publish PowerShell modules.</p>
+        <details>
+          <summary>PSModule work</summary>
+          <div class="detail">
+            <p>Develop reusable GitHub Actions for project setup, tests, documentation, versioning, and release. Maintain the project with occasional contributions from other developers.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <h3><a href="https://github.com/MSXOrg">MSX</a></h3>
+        <p>Started and maintain a personal project for engineering guidance and delivery tooling.</p>
+        <details>
+          <summary>MSX work</summary>
+          <div class="detail">
+            <p>Maintain common practices and develop reusable automation for PowerShell, Azure, and Terraform. The project includes PSModule and welcomes external contributions.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <h3><a href="https://github.com/Azure/ResourceModules">CARML / Azure ResourceModules</a></h3>
+        <p>Helped start the library and contributed Azure Bicep modules and delivery workflows.</p>
+        <details>
+          <summary>ResourceModules work</summary>
+          <div class="detail">
+            <p>Led design work on consistent module interfaces for familiar Azure portal tasks. For example, modules that supported private endpoints used common inputs.</p>
+            <p>Contributed public changes from 2021 to 2023. The library later evolved into the Bicep version of Azure Verified Modules.</p>
+          </div>
+        </details>
+      </article>
+      <article class="entry">
+        <h3><a href="https://github.com/MicrosoftDocs/cloud-adoption-framework/blob/45ca175b0b83f1c519ead8f25705dc320563af97/docs/ready/considerations/automation.md">Cloud Adoption Framework: Automation</a></h3>
+        <p>Wrote the original Azure Cloud Adoption Framework automation guidance in 2022.</p>
+        <details>
+          <summary>Automation guidance</summary>
+          <div class="detail">
+            <p>The guidance describes infrastructure as code, peer review, continuous integration and delivery, and policy-driven governance.</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section>
+      <h2>Engineering skills and practices</h2>
+      <p><strong>Cloud and infrastructure:</strong> Azure, Terraform, Bicep, and ARM templates.</p>
+      <p><strong>Delivery automation:</strong> PowerShell, Pester, GitHub Actions, Azure DevOps, and CI/CD.</p>
+      <p><strong>Ways of working:</strong> DevOps, Scrum, Kanban, Lean, and AI-assisted development with human review.</p>
+    </section>
+
+    <section>
+      <h2>Education and languages</h2>
+      <p><strong>BI Norwegian Business School (2013):</strong> Continuing education in project management, 15 ECTS.</p>
+      <p><strong>University of Oslo (2005&ndash;2010):</strong> Informatics and science coursework, 110 ECTS total. No degree.</p>
+      <p><strong>Languages:</strong> Norwegian (native) and English.</p>
+    </section>
+  </main>
+</body>
+</html>
