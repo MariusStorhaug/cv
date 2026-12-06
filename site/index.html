@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-QaF+j4aYOMZIg6i/ajgtqIVb4qqSPzyAzH1YNp3mD+I='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-fGYW4DXn7l+KgW7b5/QI2XTTUOIm9bnKlo9LRqkYuhQ='; base-uri 'none'; form-action 'none'">
   <title>Marius Storhaug | Curriculum vitae</title>
   <style>
     :root {
@@ -30,12 +30,26 @@
     p + p { margin-top: .55em; }
     a { color: var(--accent); text-underline-offset: .17em; }
     a:hover { text-decoration-thickness: .14em; }
-    :is(a, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
     .wrap { width: min(100% - 2 * clamp(18px, 5vw, 44px), 56rem); margin-inline: auto; }
     .masthead { padding-block: clamp(32px, 6vw, 66px) 25px; border-bottom: 1px solid var(--line); }
     .masthead .wrap { display: flex; flex-wrap: wrap; align-items: end; gap: 20px 34px; }
-    .masthead .wrap > div:first-child { flex: 1 1 22rem; }
+    .identity {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: clamp(12px, 2vw, 22px);
+      flex: 1 1 max-content;
+      min-width: 0;
+    }
+    .portrait {
+      grid-row: 1 / 5;
+      align-self: center;
+      width: clamp(4.5rem, 9vw, 6.5rem);
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
     .label, h2 {
       color: var(--accent);
       font-size: .79em;
@@ -84,16 +98,27 @@
     .cv-view input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
     .cv-download { background: var(--accent); color: #fff; text-decoration: none; }
 
-    main { padding-block: 27px 48px; }
-    .intro { max-width: 46rem; }
-    .hint { margin-top: 12px; color: var(--muted); font-size: .9em; }
-    main > section { margin-top: 30px; }
+    :root:not(.view-full) .full-only, .view-full .short-only { display: none; }
+
+    main {
+      --date-width: 10rem;
+      --date-gap: 1rem;
+      --date-inset: calc(var(--date-width) + var(--date-gap));
+      padding-block: 27px 48px;
+    }
+    main > section + section { margin-top: 30px; }
     h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     h2::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
     .entry { padding-block: 0 15px; }
     .entry:last-child { padding-bottom: 0; }
-    .experience .entry { position: relative; padding-left: 17px; margin-left: 5px; border-left: 1px solid var(--line); }
-    .experience .entry::before {
+    .dated { padding-inline-start: var(--date-inset); }
+    .view-full .experience .entry {
+      position: relative;
+      padding-inline-start: calc(17px + var(--date-inset));
+      margin-left: 5px;
+      border-left: 1px solid var(--line);
+    }
+    .view-full .experience .entry::before {
       content: "";
       position: absolute;
       top: .55em;
@@ -104,27 +129,64 @@
       border-radius: 50%;
       background: var(--canvas);
     }
-    .entry-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+    .entry-heading {
+      display: grid;
+      grid-template-columns: var(--date-width) minmax(0, 1fr);
+      align-items: baseline;
+      gap: 2px var(--date-gap);
+      margin-inline-start: calc(-1 * var(--date-inset));
+    }
     h3 { font-size: 1.05em; line-height: 1.35; }
     h3 span { color: var(--body); font-weight: 600; }
     .date { color: var(--muted); font-size: .86em; font-variant-numeric: tabular-nums; }
-    .entry-heading + p, h3 + p { margin-top: 4px; }
-    details { margin-top: 6px; }
-    summary {
-      width: fit-content;
-      padding: 4px 8px;
-      border-radius: 4px;
-      color: var(--accent);
-      cursor: pointer;
-      font-size: .91em;
-      font-weight: 650;
-    }
-    summary:hover, details[open] > summary { background: var(--tint); }
-    .detail { margin: 6px 0 1px 5px; padding-left: 11px; border-left: 2px solid var(--line); }
-    .detail h4 { margin: .55em 0 .1em; font-size: .94em; }
-    .detail ul { margin: 0; padding-left: 1.15em; }
-    .detail li + li { margin-top: .3em; }
+    .duration { display: block; }
+    .entry-heading + p, :is(h3, h4) + p { margin-top: 4px; }
+    .role-detail, .assignment { margin-top: .7em; }
+    .assignment .date { font-weight: 500; }
+    .entry ul { margin: .55em 0; padding-inline-start: 1.15em; }
+    .entry li + li { margin-top: .3em; }
     li::marker { color: var(--accent); }
+    .people {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .3em 1em;
+      margin-top: .7em;
+      color: var(--muted);
+      font-size: .9em;
+    }
+    .people a { display: inline-flex; align-items: center; gap: .35em; }
+    .people ul { flex-basis: 100%; margin: 0; }
+    .orb {
+      display: inline-grid;
+      place-items: center;
+      width: 2em;
+      height: 2em;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--tint);
+      color: var(--ink);
+      font-size: .77em;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .scope {
+      margin-top: .6em;
+      padding-inline-start: 10px;
+      border-inline-start: 2px solid var(--line);
+      color: var(--muted);
+    }
+    .read-more { margin-top: 18px; }
+    .read-more a { font-weight: 700; }
+
+    @media screen and (max-width: 40rem) {
+      main { --date-width: 0px; --date-gap: 0px; }
+      .entry-heading { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media screen and (max-width: 30rem) {
+      .portrait { grid-row: 1 / 3; width: 3.75rem; }
+      .identity :is(.headline, .profiles) { grid-column: 1 / -1; }
+    }
 
     @page {
       size: A4;
@@ -135,30 +197,43 @@
 
     @media print {
       body { background: #fff; font-size: 11pt; line-height: 1.44; }
+      .view-full body { font-size: 10.75pt; line-height: 1.39; }
       .wrap { width: auto; }
       .masthead { padding-block: 0 13pt; }
+      :root:not(.view-full) .masthead { padding-block-end: 8pt; }
       .masthead .wrap { display: block; }
+      .identity { column-gap: 14pt; }
+      .portrait { width: 62pt; }
       h1 { font-size: 32pt; }
-      main { padding-block: 13pt 0; }
-      main > section { margin-top: 16pt; }
-      .web-only, summary, details:not([open]) { display: none; }
-      .earlier-experience { break-before: page; margin-top: 0; }
-      .print-full .earlier-experience { break-before: auto; margin-top: 16pt; }
-      :is(h2, h3, h4) { break-after: avoid; }
-      .entry { break-inside: avoid; padding-bottom: 12pt; }
-      .experience .entry { position: static; margin-left: 0; padding-left: 0; border-left: 0; }
-      .experience .entry::before { display: none; }
-      .detail { margin-left: 0; padding-left: 9pt; }
+      main { --date-width: 85pt; --date-gap: 12pt; padding-block: 13pt 0; }
+      :root:not(.view-full) main { padding-block-start: 8pt; }
+      main > section + section { margin-top: 16pt; }
+      .web-only { display: none; }
+      .people { break-inside: avoid; gap: 2pt 8pt; }
+      .orb { width: 1.7em; height: 1.7em; }
+      :is(h2, h3, h4, .entry-heading) { break-after: avoid; }
+      p:has(+ .scope) { break-after: avoid; }
+      :is(.entry-heading, .assignment, .scope, li) { break-inside: avoid; }
+      .entry { padding-bottom: 12pt; }
+      :root:not(.view-full) .entry { break-inside: avoid; }
+      :root:not(.view-full) .entry ul { margin-bottom: 0; }
+      :root:not(.view-full) .date { line-height: 1.28; }
+      .view-full .entry:not(:last-child) { padding-bottom: 8pt; }
+      :root:not(.view-full) .print-page-start, .view-full .full-print-page-start { break-before: page; margin-top: 0; }
+      .view-full .print-page-start .entry { break-inside: avoid; }
+      .view-full .experience .entry { position: static; margin-left: 0; padding-inline-start: var(--date-inset); border-left: 0; }
+      .view-full .experience .entry::before { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
-      <div>
+      <div class="identity">
+        <img class="portrait" alt="Portrait of Marius Storhaug" src="data:image/jpeg;base64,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">
         <p class="label">Curriculum vitae</p>
         <h1>Marius Storhaug</h1>
-        <p class="headline">Platform engineering and delivery automation</p>
+        <p class="headline">AI Augmented Platform Engineering and Automation.</p>
         <nav class="profiles" aria-label="Public profiles">
           <a href="https://github.com/MariusStorhaug">GitHub</a>
           <a href="https://www.linkedin.com/in/mariusstorhaug/">LinkedIn</a>
@@ -176,166 +251,237 @@
   </header>
 
   <main class="wrap">
-    <div class="intro">
-      <p>I build developer platforms and delivery automation. I help product teams get started with access, working environments, and tools they can reuse.</p>
-      <p>I started in school and municipal IT, then moved into infrastructure and cloud consulting. I bring the same approach to platform development: try ideas on a small scale, test what works, and automate routine delivery steps.</p>
-      <p class="hint web-only">Expand a role or project to read what I worked on.</p>
-    </div>
+    <section class="summary">
+      <h2>Summary</h2>
+      <div class="short-only">
+        <p>I design and build automation for cloud and AI services. I bring infrastructure, permissions, and deployment tools together so teams can use an environment without setting up each part by hand.</p>
+        <p>I use AI to explore designs and write tests, but keep routine checks in reusable code. I like to try a small version with the team and learn what works before we decide what to release.</p>
+      </div>
+      <div class="full-only">
+        <p>I design and build platform services and automation for teams that use cloud infrastructure and AI. I work on how teams get access to a service, set up an environment, and deploy changes. I helped automate cloud setup so teams received the permissions and deployment tools with their environment. I also proposed a way for teams to request shared services from their own repositories.</p>
+        <p>For routine delivery, I prefer a tested workflow that another team can reuse. AI helps me explore a design, write tests, or investigate a failure. Once I know how to check something, I put that check in code that runs without a model. People review the result and decide whether a change is ready to release.</p>
+        <p>I like to put a small working version into use before I settle on a design. Tests tell me whether it behaves as expected. Trying it with the people who will use it tells me whether it solves their problem. Both shape what I keep, change, or set aside.</p>
+        <p>Today I maintain the infrastructure for a shared service that gives applications access to language models. I wrote workflows that teams can reuse to build, test, and publish container images. Outside work, I maintain open-source tools that take a software package from source code to release.</p>
+      </div>
+    </section>
 
     <section class="experience">
-      <h2>Recent experience</h2>
-      <article class="entry">
+      <h2 class="short-only">Selected engineering experience</h2>
+      <h2 class="full-only">Recent experience</h2>
+      <article class="entry dated">
         <div class="entry-heading">
+          <p class="date">Mar 2026 &ndash; Present <span class="duration">10 mos</span></p>
           <h3>DNB <span>&middot; Senior Platform Engineer, AI Platform</span></h3>
-          <p class="date">Mar 2026 &ndash; ongoing as of Oct 2026</p>
         </div>
-        <p>Build and maintain infrastructure and delivery workflows for a shared service that gives applications access to large language models.</p>
-        <details>
-          <summary>AI platform work</summary>
-          <div class="detail">
+        <p>On DNB's AI Platform team, I maintain the infrastructure for our shared gateway to large language models. I built workflows that let engineers build, test, and publish containers the same way across projects.</p>
+        <ul class="short-only">
+          <li>Automated publishing from Git repositories to Confluence so engineers can maintain guidance next to their code.</li>
+          <li>Automated GitHub organization settings so teams can control changes without granting broad developer permissions.</li>
+        </ul>
+        <div class="role-detail full-only">
+          <ul>
+            <li>Automated publishing from Git repositories to Confluence so engineers can maintain guidance next to the code it describes.</li>
+            <li>Automated GitHub organization configuration so changes follow a controlled process without relying on broad developer permissions.</li>
+            <li>Wrote team guidance on planning engineering changes and using AI during development and review.</li>
+            <li>Designed a pull request workflow to coordinate container builds, Terraform deployments, release announcements, and change management. The workflow was still in development as of October 2026.</li>
+          </ul>
+          <p class="scope"><strong>Scope:</strong> I work on the gateway's infrastructure and delivery, not model development.</p>
+          <div class="people">
+            <strong>Manager:</strong>
             <ul>
-              <li>Created reusable workflows to build, test, and publish container images.</li>
-              <li>Automated documentation publishing from repositories. Wrote team guidance for the use of AI in development and review.</li>
-              <li>Worked on a release workflow that brings deployment, communication, and change management together. The work was in progress in October 2026.</li>
+              <li><a href="https://www.linkedin.com/in/steve-laver/" aria-label="Stephen (Steve) Laver on LinkedIn"><span class="orb">SL</span>Stephen (Steve) Laver</a> (2026&ndash;present)</li>
             </ul>
           </div>
-        </details>
+        </div>
       </article>
-      <article class="entry">
+      <article class="entry dated full-only">
         <div class="entry-heading">
+          <p class="date">Nov 2025 &ndash; Mar 2026 <span class="duration">5 mos</span></p>
           <h3>Microsoft <span>&middot; Solution Engineer</span></h3>
-          <p class="date">Nov 2025 &ndash; Mar 2026</p>
         </div>
-        <p>Helped enterprise customers evaluate Azure infrastructure and platform services.</p>
-        <details>
-          <summary>Azure solution engineering work</summary>
-          <div class="detail">
-            <p>Worked with engineering and capacity planning to match Azure options to customer requirements. Evaluated the options with customers, sales, and customer success teams.</p>
-          </div>
-        </details>
-      </article>
-      <article class="entry">
-        <div class="entry-heading">
-          <h3>DNB <span>&middot; Senior DevOps Engineer</span></h3>
-          <p class="date">Jul 2023 &ndash; Oct 2025</p>
-        </div>
-        <p>Helped operate a shared Azure platform and built services to prepare developers for GitHub Enterprise Cloud.</p>
-        <details>
-          <summary>Azure and developer platform work</summary>
-          <div class="detail">
-            <h4>Azure platform &middot; Jul 2023 &ndash; May 2024</h4>
-            <p>Helped launch Azure landing-zone provisioning. Designed a transition to Terraform and contributed to module tests and reusable delivery workflows.</p>
-            <h4>Developer platform exploration &middot; Jun 2024 &ndash; Aug 2024</h4>
-            <p>Explored how a developer platform could support product teams. Contributed to team workshops and proofs of concept.</p>
-            <h4>GitHub platform &middot; Aug 2024 &ndash; Oct 2025</h4>
-            <p>Built identity synchronization, provisioning automation, and repository backups. Designed a concept for teams to request services and track progress in their repositories. This was design work, not a production rollout.</p>
-          </div>
-        </details>
-      </article>
-      <article class="entry">
-        <div class="entry-heading">
-          <h3>Microsoft <span>&middot; Senior Consultant, Azure Cloud &amp; AI</span></h3>
-          <p class="date">Apr 2020 &ndash; Jun 2023</p>
-        </div>
-        <p>Helped enterprise platform teams adopt Azure and deliver infrastructure as code.</p>
-        <details>
-          <summary>Azure consulting work</summary>
-          <div class="detail">
+        <p>I compared Azure infrastructure options with enterprise customers, sales, and customer success. I took customer requirements to engineering and capacity planning so customers could see which options were feasible.</p>
+        <div class="role-detail full-only">
+          <p class="scope"><strong>Scope:</strong> I worked with sales and customer success on technical choices, not on customer implementation.</p>
+          <div class="people">
+            <strong>Manager:</strong>
             <ul>
-              <li>Designed Azure landing zones and reusable infrastructure modules. Built cross-tenant delivery workflows with Azure Lighthouse and automated subscription provisioning.</li>
-              <li>Added Bicep module tests and Pester checks. Mentored engineers and helped set up platform teams.</li>
+              <li><a href="https://www.linkedin.com/in/mortenstangebye/" aria-label="Morten Stange Bye on LinkedIn"><span class="orb">MB</span>Morten Stange Bye</a> (2025&ndash;2026)</li>
             </ul>
           </div>
-        </details>
+        </div>
+      </article>
+      <article class="entry dated">
+        <div class="entry-heading">
+          <p class="date">Jul 2023 &ndash; Oct 2025 <span class="duration">2 yrs 4 mos</span></p>
+          <h3>DNB <span>&middot; Senior DevOps Engineer</span></h3>
+        </div>
+        <p>I helped the Azure Platform team deliver ready-to-use cloud environments. I then built identity and provisioning services for the engineers moving development teams to GitHub Enterprise Cloud.</p>
+        <ul class="short-only">
+          <li>Built Microsoft Entra ID synchronization, GitHub organization and app provisioning, and repository backups to support the migration.</li>
+          <li>Designed the move to Terraform and helped build tests the platform team could run when it changed a shared infrastructure module.</li>
+        </ul>
+        <div class="role-detail full-only">
+          <div class="assignment">
+            <div class="entry-heading">
+              <p class="date">Jul 2023 &ndash; May 2024 <span class="duration">11 mos</span></p>
+              <h4>Azure Platform</h4>
+            </div>
+            <p>I helped bring landing-zone provisioning into production. We connected each Azure subscription to an Azure DevOps project with a service connection and reusable pipeline templates. Teams received the access and delivery tools along with the environment.</p>
+            <p>I designed the team's transition to Terraform, helped build reusable modules, and contributed tests for changes to those modules.</p>
+          </div>
+          <div class="assignment">
+            <div class="entry-heading">
+              <p class="date">Jun 2024 &ndash; Aug 2024 <span class="duration">3 mos</span></p>
+              <h4>Developer platform exploration</h4>
+            </div>
+            <p>I explored what a shared developer platform could offer product teams. I contributed early concepts, team workshops, and proofs of concept. This was exploration, not a production launch.</p>
+          </div>
+          <div class="assignment">
+            <div class="entry-heading">
+              <p class="date">Aug 2024 &ndash; Oct 2025 <span class="duration">1 yr 3 mos</span></p>
+              <h4>GitHub Enterprise Cloud adoption and migration</h4>
+            </div>
+            <p>I helped prepare the platform for teams moving from other development tools. I built Microsoft Entra ID synchronization, GitHub organization and app provisioning, and repository backups. I also automated app installation and used Azure Functions to run GitHub tooling in response to webhooks.</p>
+            <p>I designed a separate self-service concept: teams would request services in their own repositories, pull requests would validate changes and permissions, and GitHub Issues would report progress. A related onboarding design brought cloud environments, GitHub organizations, and access into one request without changing who owned each service.</p>
+            <p class="scope"><strong>Scope:</strong> I built the identity, provisioning, and backup services. The self-service and onboarding flows were designs, not production rollouts I delivered.</p>
+          </div>
+          <div class="people">
+            <strong>Managers:</strong>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/hansjsv/" aria-label="Hans Jacob Svensson on LinkedIn"><span class="orb">HS</span>Hans Jacob Svensson</a> (2023)</li>
+              <li><a href="https://www.linkedin.com/in/steve-laver/" aria-label="Stephen (Steve) Laver on LinkedIn"><span class="orb">SL</span>Stephen (Steve) Laver</a> (2023&ndash;2025)</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry dated">
+        <div class="entry-heading">
+          <p class="date">Apr 2020 &ndash; Jun 2023 <span class="duration">3 yrs 3 mos</span></p>
+          <h3>Microsoft <span>&middot; Senior Consultant, Azure Cloud &amp; AI</span></h3>
+        </div>
+        <p><span class="short-only">I designed Azure landing zones, helped teams adopt infrastructure as code, and mentored engineers who would operate the automation.</span><span class="full-only">I designed Azure landing zones and built workflows for subscription provisioning and cross-tenant delivery. I helped platform teams adopt infrastructure as code and mentored infrastructure engineers.</span></p>
+        <ul class="short-only">
+          <li>Used Azure Lighthouse for delivery across customer tenants and connected API-based subscription provisioning to a shared delivery platform.</li>
+          <li>Built Azure infrastructure for SAP and taught the infrastructure teams how to maintain the deployment workflows.</li>
+          <li>Helped start the Common Azure Resource Modules Library. Wrote its Budget module and led work on inputs that engineers could reuse across modules.</li>
+        </ul>
+        <div class="role-detail full-only">
+          <ul>
+            <li><strong>Landing zones and migration.</strong> I designed Azure landing zones and worked with a delivery partner to plan implementation. On other assignments, I built reusable migration tools and contributed monitoring and backup services.</li>
+            <li><strong>Delivery across tenants.</strong> I used Azure Lighthouse for access and service delivery across customer tenants. I connected API-based subscription provisioning to the shared delivery platform.</li>
+            <li><strong>Infrastructure for SAP.</strong> I implemented Azure infrastructure across environments with infrastructure as code and CI/CD. I mentored infrastructure teams in maintaining and operating the automation.</li>
+            <li><strong>Platform teams and testing.</strong> I helped establish platform teams and cloud centers of excellence. I contributed to a shared module library and added Bicep module tests and Pester checks on platform assignments.</li>
+          </ul>
+          <p>On the Common Azure Resource Modules Library (CARML), I wrote the <a href="https://github.com/Azure/ResourceModules/pull/81">Budget Bicep Module</a> and led work on common inputs. For example, engineers could use the same inputs for private endpoints across modules that supported them.</p>
+          <p class="people"><strong>CARML colleagues:</strong>
+            <a href="https://www.linkedin.com/in/mate-barabas/" aria-label="Máté Barabás on LinkedIn"><span class="orb">MB</span>Máté Barabás</a>
+            <a href="https://www.linkedin.com/in/alexandersehr/" aria-label="Alexander Sehr on LinkedIn"><span class="orb">AS</span>Alexander Sehr</a>
+            <a href="https://www.linkedin.com/in/rainer-halanek-63447748/" aria-label="Rainer Halanek on LinkedIn"><span class="orb">RH</span>Rainer Halanek</a>
+            <a href="https://www.linkedin.com/in/sgraef/" aria-label="Sebastian Gräf on LinkedIn"><span class="orb">SG</span>Sebastian Gräf</a>
+          </p>
+          <p class="scope"><strong>Scope:</strong> I delivered Azure infrastructure for SAP, not the SAP application. On a project that used Azure Kubernetes Service, I built delivery tools and infrastructure as code; I did not operate the clusters.</p>
+          <div class="people">
+            <strong>Managers:</strong>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/mkjonno/" aria-label="Morten Kjønnø on LinkedIn"><span class="orb">MK</span>Morten Kjønnø</a> (2020)</li>
+              <li><a href="https://www.linkedin.com/in/kristiinabirk/" aria-label="Kristiina Birk on LinkedIn"><span class="orb">KB</span>Kristiina Birk</a> (2021&ndash;2023)</li>
+              <li><a href="https://www.linkedin.com/in/noemifarina/" aria-label="Neomi Farina on LinkedIn"><span class="orb">NF</span>Neomi Farina</a> (2023)</li>
+            </ul>
+          </div>
+        </div>
       </article>
     </section>
 
-    <section class="experience earlier-experience">
-      <h2>Earlier experience</h2>
-      <article class="entry">
+    <section class="experience print-page-start">
+      <h2 class="short-only">Earlier engineering experience</h2>
+      <h2 class="full-only">Earlier experience</h2>
+      <article class="entry dated full-only">
         <div class="entry-heading">
+          <p class="date">2019 &ndash; 2020 <span class="duration">About 5 mos</span></p>
           <h3>Telenor Norge <span>&middot; Domain Architect, End-User Computing</span></h3>
-          <p class="date">2019 &ndash; 2020</p>
         </div>
-        <p>Managed the service provider relationship for the end-user computing platform, with a focus on quality and stability.</p>
-        <details>
-          <summary>End-user computing work</summary>
-          <div class="detail">
-            <p>Contributed to work to modernize the platform and strengthen security.</p>
-          </div>
-        </details>
+        <p>I managed the service provider relationship for the end-user computing platform. I focused on service quality and stability and contributed to a project to modernize the platform and strengthen security.</p>
+        <p class="scope"><strong>Scope:</strong> Although my title was Domain Architect, the work centered on service management rather than architecture ownership.</p>
+        <div class="people">
+          <strong>Manager:</strong>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/brithedges/" aria-label="Brit Hedges on LinkedIn"><span class="orb">BH</span>Brit Hedges</a> (2019&ndash;2020)</li>
+          </ul>
+        </div>
       </article>
-      <article class="entry">
+      <article class="entry dated">
         <div class="entry-heading">
+          <p class="date">2014 &ndash; 2019 <span class="duration">5 yrs 2 mos</span></p>
           <h3>Sopra Steria <span>&middot; Infrastructure and cloud consulting</span></h3>
-          <p class="date">2014 &ndash; 2019</p>
         </div>
-        <p>Designed and delivered Microsoft infrastructure, from planning through handover.</p>
-        <details>
-          <summary>Infrastructure and cloud work</summary>
-          <div class="detail">
-            <p>Worked as an Infrastructure Engineer (2014&ndash;2016) and Senior Infrastructure Engineer (2016&ndash;2019), followed by cloud architecture work in 2019.</p>
-            <p>Designed hybrid identity, endpoint management, and managed cloud deployments. Used Active Directory, PowerShell, and Terraform.</p>
-          </div>
-        </details>
+        <p><span class="short-only">I automated access configuration in PowerShell and designed Azure deployments in Terraform. I wrote the operating procedures for the service teams that took them over.</span><span class="full-only">I designed and delivered Microsoft infrastructure from planning through handover. I worked as an Infrastructure Engineer (2014&ndash;2016) and Senior Infrastructure Engineer (2016&ndash;2019), followed by cloud architecture work in 2019.</span></p>
+        <ul class="full-only">
+          <li>Built hybrid identity and endpoint management solutions with Active Directory and Configuration Manager. Used PowerShell to automate access configuration and tested Windows baselines with pilots before rollout.</li>
+          <li>Led the client recovery workstream after a cyberattack, from coordinating scans and cleanup to hardening endpoints. My responsibility was client recovery, not the overall incident response.</li>
+          <li>Designed Azure reference architecture and Terraform deployments for managed cloud operations. I prepared operating procedures and handover material for the service teams.</li>
+        </ul>
+        <div class="people full-only">
+          <strong>Manager:</strong>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/chsethi/" aria-label="Chandan Sethi on LinkedIn"><span class="orb">CS</span>Chandan Sethi</a> (2014&ndash;2019)</li>
+          </ul>
+        </div>
       </article>
-      <article class="entry">
+      <article class="entry dated">
         <div class="entry-heading">
+          <p class="date">Nov 2011 &ndash; Jul 2014 <span class="duration">2 yrs 9 mos</span></p>
           <h3>Ski kommune <span>&middot; IT Consultant</span></h3>
-          <p class="date">Nov 2011 &ndash; Jul 2014</p>
         </div>
-        <p>Ran IT systems for municipal offices and schools. Earlier school IT support roles spanned 2006&ndash;2011.</p>
-        <details>
-          <summary>School and municipal IT work</summary>
-          <div class="detail">
-            <p>Maintained Windows systems with Hyper-V and System Center. Took technical responsibility for Windows 7 deployment and endpoint refresh.</p>
-          </div>
-        </details>
+        <p>I ran IT systems for municipal offices and schools. <span class="short-only">I helped centralize school IT services and took technical responsibility for a Windows 7 rollout and device refresh.</span><span class="full-only">I worked with school staff and municipal IT to bring school services onto a shared platform.</span></p>
+        <ul class="full-only">
+          <li>Maintained Windows platforms with Hyper-V and System Center. I helped centralize school IT services and took technical responsibility for a Windows 7 rollout and device refresh.</li>
+          <li>Prepared options for a new datacenter, including capacity, virtualization, and migration. My work covered planning, not the datacenter build.</li>
+        </ul>
+        <div class="people full-only">
+          <strong>Managers:</strong>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/vigdis-kaldahl-4b315838/" aria-label="Vigdis Kaldahl on LinkedIn"><span class="orb">VK</span>Vigdis Kaldahl</a> (2011&ndash;2012)</li>
+            <li>Bjarne Holm (2012&ndash;2013)</li>
+            <li><a href="https://www.linkedin.com/in/eivindstensrud/" aria-label="Eivind Stensrud on LinkedIn"><span class="orb">ES</span>Eivind Stensrud</a> (2013)</li>
+          </ul>
+        </div>
+      </article>
+      <article class="entry dated full-only">
+        <div class="entry-heading">
+          <p class="date">Jan 2011 &ndash; Dec 2011 <span class="duration">1 yr</span></p>
+          <h3>Hebekk School <span>&middot; School IT operations</span></h3>
+        </div>
+        <p>I ran the school's Windows servers, prepared classroom equipment, and trained staff and students to use Windows and Office.</p>
+      </article>
+      <article class="entry dated full-only">
+        <div class="entry-heading">
+          <p class="date">Sep 2006 &ndash; Dec 2010 <span class="duration">4 yrs 4 mos</span></p>
+          <h3>Krakstad School <span>&middot; IT Assistant</span></h3>
+        </div>
+        <p>I supported teachers and students, maintained the school website, and kept classroom computers and software ready for lessons.</p>
       </article>
     </section>
 
-    <section>
+    <section class="full-print-page-start">
       <h2>Open source and writing</h2>
       <article class="entry">
         <h3><a href="https://github.com/PSModule">PSModule</a></h3>
-        <p>Maintain a personal project that helps developers build, test, and publish PowerShell modules.</p>
-        <details>
-          <summary>PSModule work</summary>
-          <div class="detail">
-            <p>Develop reusable GitHub Actions for project setup, tests, documentation, versioning, and release. Maintain the project with occasional contributions from other developers.</p>
-          </div>
-        </details>
+        <p>I maintain PSModule so PowerShell authors can test, document, and publish a module without writing their own release workflow.</p>
+        <p class="full-only">I maintain the shared GitHub Actions and incorporate occasional contributions from other developers. The <a href="https://github.com/PSModule/Process-PSModule">Process-PSModule workflow</a> builds and tests a module, assigns a version, generates documentation, and publishes it to the PowerShell Gallery.</p>
       </article>
       <article class="entry">
         <h3><a href="https://github.com/MSXOrg">MSX</a></h3>
-        <p>Started and maintain a personal project for engineering guidance and delivery tooling.</p>
-        <details>
-          <summary>MSX work</summary>
-          <div class="detail">
-            <p>Maintain common practices and develop reusable automation for PowerShell, Azure, and Terraform. The project includes PSModule and welcomes external contributions.</p>
-          </div>
-        </details>
+        <p>I started MSX to keep engineering guidance with the tools that put it into practice. I maintain its shared workflows and guidance for PowerShell, Azure, and Terraform.</p>
+        <p class="full-only">PSModule is part of this personal work, alongside AzActions and TFActions. I document how to test a change, review it, and decide whether to release it, so contributors can use the same practices across projects.</p>
       </article>
-      <article class="entry">
+      <article class="entry full-only">
         <h3><a href="https://github.com/Azure/ResourceModules">CARML / Azure ResourceModules</a></h3>
-        <p>Helped start the library and contributed Azure Bicep modules and delivery workflows.</p>
-        <details>
-          <summary>ResourceModules work</summary>
-          <div class="detail">
-            <p>Led design work on consistent module interfaces for familiar Azure portal tasks. For example, modules that supported private endpoints used common inputs.</p>
-            <p>Contributed public changes from 2021 to 2023. The library later evolved into the Bicep version of Azure Verified Modules.</p>
-          </div>
-        </details>
+        <p>I helped start the library. Alongside the Budget module and interface work, I converted ARM templates to Bicep and changed the workflows used to deliver modules.</p>
+        <p>I contributed public changes from 2021 to 2023. The library later evolved into the Bicep version of Azure Verified Modules. Work on common interfaces at CARML helped shape my approach to reusable tooling in MSX.</p>
       </article>
       <article class="entry">
         <h3><a href="https://github.com/MicrosoftDocs/cloud-adoption-framework/blob/45ca175b0b83f1c519ead8f25705dc320563af97/docs/ready/considerations/automation.md">Cloud Adoption Framework: Automation</a></h3>
-        <p>Wrote the original Azure Cloud Adoption Framework automation guidance in 2022.</p>
-        <details>
-          <summary>Automation guidance</summary>
-          <div class="detail">
-            <p>The guidance describes infrastructure as code, peer review, continuous integration and delivery, and policy-driven governance.</p>
-          </div>
-        </details>
+        <p>I wrote the original Azure Cloud Adoption Framework automation guidance in 2022. It describes how teams can use infrastructure as code, peer review, continuous integration and delivery, and policy to govern cloud changes.</p>
       </article>
     </section>
 
@@ -348,25 +494,49 @@
 
     <section>
       <h2>Education and languages</h2>
-      <p><strong>BI Norwegian Business School (2013):</strong> Continuing education in project management, 15 ECTS.</p>
-      <p><strong>University of Oslo (2005&ndash;2010):</strong> Informatics and science coursework, 110 ECTS total. No degree.</p>
+      <div class="entry dated">
+        <div class="entry-heading">
+          <p class="date">2013</p>
+          <h3>BI Norwegian Business School</h3>
+        </div>
+        <p>Continuing education in project management, 15 ECTS.</p>
+      </div>
+      <div class="entry dated">
+        <div class="entry-heading">
+          <p class="date">2005&ndash;2010</p>
+          <h3>University of Oslo</h3>
+        </div>
+        <p>Informatics and science coursework, 110 ECTS total. No degree.</p>
+      </div>
       <p><strong>Languages:</strong> Norwegian (native) and English.</p>
+      <p class="read-more short-only"><a href="#full">Read the full CV</a> for project details, earlier roles, and the people I worked with.</p>
     </section>
   </main>
   <script>
     const view = document.querySelector('.cv-view');
     const [short, full] = view.querySelectorAll('input');
     const download = document.querySelector('.cv-download');
-    const details = document.querySelectorAll('main details');
+    const page = document.documentElement;
+
+    function selectView(selection) {
+      const isFull = selection === full;
+      page.classList.toggle('view-full', isFull);
+      selection.checked = true;
+      download.href = selection.value;
+      download.setAttribute('aria-label', `Download ${isFull ? 'full' : 'short'} CV (PDF)`);
+    }
 
     view.addEventListener('change', ({ target }) => {
-      const expanded = target === full;
-      for (const detail of details) detail.open = expanded;
-      download.href = target.value;
-      download.setAttribute('aria-label', `Download ${expanded ? 'full' : 'short'} CV (PDF)`);
+      selectView(target);
+      history.replaceState(null, '', target === full ? '#full' : '#short');
+    });
+    window.addEventListener('hashchange', () => {
+      const selection = location.hash === '#full' ? full : short;
+      selectView(selection);
+      selection.focus();
     });
 
-    short.checked = true;
+    selectView(location.hash === '#full' || page.classList.contains('view-full') ? full : short);
     view.hidden = false;
   </script>
 </body>
